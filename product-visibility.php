@@ -8,7 +8,7 @@ Plugin Name:		Product Visibility
 Description:		Set the visibility of products to allow only certain users/roles to access them.
 Author:				Epiphyt
 Author URI:			https://epiph.yt/en/
-Version:			1.0.0-dev
+Version:			1.0.0
 License:			GPL2
 License URI:		https://www.gnu.org/licenses/gpl-2.0.html
 Text Domain:		product-visibility
@@ -16,7 +16,7 @@ Domain Path:		/languages
 Requires Plugins:	woocommerce
 
 WC requires at least:	7.0
-WC tested up to:		9.9
+WC tested up to:		10.1
 
 Product Visibility is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
