@@ -77,7 +77,7 @@ final class Plugin {
 	 * Set high performance order storage (HPOS) compatibility.
 	 */
 	public static function set_high_performance_order_storage_compatibility(): void {
-		if ( \class_exists( \Automattic\WooCommerce\Utilities\FeaturesUtil::class ) ) {
+		if ( \class_exists( '\Automattic\WooCommerce\Utilities\FeaturesUtil' ) ) {
 			FeaturesUtil::declare_compatibility( 'custom_order_tables', \EPI_PRODUCT_VISIBILITY_FILE, true );
 		}
 	}
