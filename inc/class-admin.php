@@ -3,10 +3,8 @@ declare(strict_types = 1);
 
 namespace epiphyt\Product_Visibility;
 
-use Automattic\WooCommerce\Internal\DataStores\Orders\CustomOrdersTableController;
 use epiphyt\Product_Visibility\handler\Role;
 use epiphyt\Product_Visibility\handler\User;
-use WP_Screen;
 
 /**
  * Admin related functionality.
@@ -28,13 +26,7 @@ final class Admin {
 	 * Enqueue assets.
 	 */
 	public static function enqueue_assets(): void {
-		$screen = \get_current_screen();
-		
-		if ( ! $screen instanceof WP_Screen ) {
-			return;
-		}
-		
-		if ( $screen->base !== 'post' || $screen->id !== 'product' ) {
+		if ( ! self::is_meta_box_visible() ) {
 			return;
 		}
 		
@@ -104,23 +96,33 @@ final class Admin {
 	}
 	
 	/**
+	 * Check, whether the meta box is visible.
+	 * 
+	 * @return	bool Whether the meta box is visible
+	 */
+	private static function is_meta_box_visible(): bool {
+		$screen = \get_current_screen();
+		
+		if ( ! $screen instanceof \WP_Screen ) {
+			return false;
+		}
+		
+		return $screen->base === 'post' && $screen->id === 'product';
+	}
+	
+	/**
 	 * Register meta boxes.
 	 */
 	public static function register_meta_boxes(): void {
-		$screen = 'product';
-		
-		if (
-			\class_exists( '\Automattic\WooCommerce\Internal\DataStores\Orders\CustomOrdersTableController' )
-			&& \wc_get_container()->get( CustomOrdersTableController::class )->custom_orders_table_usage_is_enabled() // @phpstan-ignore method.nonObject
-		) {
-			$screen = \wc_get_page_screen_id( 'product' );
+		if ( ! self::is_meta_box_visible() ) {
+			return;
 		}
 		
 		\add_meta_box(
 			'product-visibility',
 			\__( 'Product Visibility', 'product-visibility' ),
 			[ self::class, 'get_meta_box_content' ],
-			$screen,
+			'product',
 			'side'
 		);
 	}
