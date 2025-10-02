@@ -64,7 +64,7 @@ final class Admin {
 				<li><a href="#product-visibility__users" class="tab"><?php \esc_html_e( 'Users', 'product-visibility' ); ?></a></li>
 			</ul>
 			
-			<div id="product-visibility__roles" class="tabs-panel">
+			<div id="product-visibility__roles" class="tabs-panel product-visibility__roles">
 				<ul class="product-visibility__role-list">
 					<?php foreach ( Role::get_list() as $role ) : ?>
 					<li class="product-visibility__role-item">
@@ -77,7 +77,7 @@ final class Admin {
 				</ul>
 			</div>
 			
-			<div id="product-visibility__users" class="tabs-panel" style="display: none;">
+			<div id="product-visibility__users" class="tabs-panel product-visibility__users" style="display: none;">
 				<ul class="product-visibility__user-list">
 					<?php foreach ( User::get_list() as $user ) : ?>
 					<li class="product-visibility__user-item">
