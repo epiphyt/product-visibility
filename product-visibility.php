@@ -13,6 +13,7 @@ License:			GPL2
 License URI:		https://www.gnu.org/licenses/gpl-2.0.html
 Text Domain:		product-visibility
 Domain Path:		/languages
+Requires PHP:		8.0
 Requires Plugins:	woocommerce
 
 WC requires at least:	7.0

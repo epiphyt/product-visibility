@@ -4,7 +4,7 @@ Tags: woocommerce, product, visibility, conditional
 Requires at least: 6.1
 Stable tag: 1.0.0
 Tested up to: 6.8
-Requires PHP: 7.4
+Requires PHP: 8.0
 License: GPL2
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
