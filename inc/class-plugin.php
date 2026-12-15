@@ -6,6 +6,7 @@ namespace epiphyt\Product_Visibility;
 use Automattic\WooCommerce\Utilities\FeaturesUtil;
 use epiphyt\Product_Visibility\handler\Post;
 use epiphyt\Product_Visibility\handler\Product;
+use epiphyt\Product_Visibility\handler\Review;
 use epiphyt\Product_Visibility\handler\Role;
 use epiphyt\Product_Visibility\handler\Store_API;
 use epiphyt\Product_Visibility\handler\User;
@@ -29,6 +30,7 @@ final class Plugin {
 		Admin::init();
 		Post::init();
 		Product::init();
+		Review::init();
 		Store_API::init();
 		Widget::init();
 	}

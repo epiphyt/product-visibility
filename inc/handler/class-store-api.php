@@ -3,6 +3,7 @@ declare(strict_types = 1);
 
 namespace epiphyt\Product_Visibility\handler;
 
+use Automattic\WooCommerce\StoreApi\Routes\V1\ProductReviews;
 use Automattic\WooCommerce\StoreApi\Routes\V1\Products;
 use Automattic\WooCommerce\StoreApi\Routes\V1\ProductsById;
 use Automattic\WooCommerce\StoreApi\Routes\V1\ProductsBySlug;
@@ -59,6 +60,10 @@ final class Store_API {
 	public static function filter_response( mixed $response, array $handler ): mixed {
 		$route = self::get_route( $handler );
 		$is_list = $route instanceof Products;
+		
+		if ( $route instanceof ProductReviews ) {
+			\remove_action( 'pre_get_comments', [ Review::class, 'filter_query' ] );
+		}
 		
 		if ( ! $is_list && ! $route instanceof ProductsById && ! $route instanceof ProductsBySlug ) {
 			return $response;
@@ -125,15 +130,24 @@ final class Store_API {
 	}
 	
 	/**
-	 * Start filtering product queries if the request lists products.
+	 * Start filtering queries if the request lists products or reviews.
 	 * 
 	 * @param	mixed	$response Current response
 	 * @param	mixed[]	$handler Route handler
 	 * @return	mixed Unchanged response
 	 */
 	public static function start_query_filter( mixed $response, array $handler ): mixed {
-		if ( self::get_route( $handler ) instanceof Products && ! self::can_view_all() ) {
+		if ( self::can_view_all() ) {
+			return $response;
+		}
+		
+		$route = self::get_route( $handler );
+		
+		if ( $route instanceof Products ) {
 			\add_action( 'pre_get_posts', [ self::class, 'filter_query' ] );
+		}
+		else if ( $route instanceof ProductReviews ) {
+			\add_action( 'pre_get_comments', [ Review::class, 'filter_query' ] );
 		}
 		
 		return $response;
