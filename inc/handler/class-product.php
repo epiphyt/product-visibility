@@ -159,6 +159,46 @@ final class Product {
 	}
 	
 	/**
+	 * Get the IDs of all products the current user cannot view.
+	 * 
+	 * @return	int[] IDs of hidden products
+	 */
+	public static function get_hidden_ids(): array {
+		$args = [
+			'fields' => 'ids',
+			'posts_per_page' => -1,
+			'post_status' => 'any',
+			'post_type' => 'product',
+		];
+		// phpcs:disable SlevomatCodingStandard.Arrays.DisallowPartiallyKeyed.DisallowedPartiallyKeyed, Universal.Arrays.MixedArrayKeyTypes.ImplicitNumericKey, Universal.Arrays.MixedKeyedUnkeyedArray.Found, WordPress.DB.SlowDBQuery.slow_db_query_meta_query
+		$restricted_ids = \get_posts( \array_merge( $args, [
+			'meta_query' => [
+				'relation' => 'OR',
+				[
+					'compare' => 'EXISTS',
+					'key' => 'product_visibility_roles',
+				],
+				[
+					'compare' => 'EXISTS',
+					'key' => 'product_visibility_users',
+				],
+			],
+		] ) );
+		// phpcs:enable SlevomatCodingStandard.Arrays.DisallowPartiallyKeyed.DisallowedPartiallyKeyed, Universal.Arrays.MixedArrayKeyTypes.ImplicitNumericKey, Universal.Arrays.MixedKeyedUnkeyedArray.Found, WordPress.DB.SlowDBQuery.slow_db_query_meta_query
+		
+		if ( empty( $restricted_ids ) ) {
+			return [];
+		}
+		
+		$visible_ids = \get_posts( \array_merge( $args, [
+			'meta_query' => self::filter_product_meta_query( [] ), // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
+			'post__in' => $restricted_ids,
+		] ) );
+		
+		return \array_values( \array_diff( $restricted_ids, $visible_ids ) );
+	}
+	
+	/**
 	 * Set a product invisible if the user cannot view it.
 	 * 
 	 * @param	bool	$is_visible Whether the product is visible

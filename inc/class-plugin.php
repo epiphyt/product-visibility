@@ -9,6 +9,7 @@ use epiphyt\Product_Visibility\handler\Product;
 use epiphyt\Product_Visibility\handler\Role;
 use epiphyt\Product_Visibility\handler\Store_API;
 use epiphyt\Product_Visibility\handler\User;
+use epiphyt\Product_Visibility\handler\Widget;
 
 /**
  * The main plugin class.
@@ -29,6 +30,7 @@ final class Plugin {
 		Post::init();
 		Product::init();
 		Store_API::init();
+		Widget::init();
 	}
 	
 	/**
