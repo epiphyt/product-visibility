@@ -24,6 +24,7 @@ final class Product {
 		\add_filter( 'woocommerce_product_is_visible', [ self::class, 'set_invisible' ], 10, 2 );
 		\add_filter( 'woocommerce_product_query_meta_query', [ self::class, 'filter_product_meta_query' ] );
 		\add_filter( 'woocommerce_related_products', [ self::class, 'filter_related_products' ] );
+		\add_filter( 'wp_sitemaps_posts_query_args', [ self::class, 'filter_sitemap_query' ], 10, 2 );
 	}
 	
 	/**
@@ -156,6 +157,17 @@ final class Product {
 		}
 		
 		$query->query_vars = self::filter_query_args( $query->query_vars );
+	}
+	
+	/**
+	 * Filter the query of the product sitemap to check for visibility.
+	 * 
+	 * @param	mixed[]	$args Query arguments to filter
+	 * @param	string	$post_type Post type of the sitemap
+	 * @return	mixed[] Updated query arguments
+	 */
+	public static function filter_sitemap_query( array $args, string $post_type ): array {
+		return $post_type === 'product' ? self::filter_query_args( $args ) : $args;
 	}
 	
 	/**
