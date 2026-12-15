@@ -57,11 +57,7 @@ final class Product {
 			return $query;
 		}
 		
-		// nest the existing meta query so that its relation cannot bypass the visibility
-		$meta_query = empty( $query['meta_query'] ) ? [] : [ $query['meta_query'] ];
-		$query['meta_query'] = self::filter_product_meta_query( $meta_query ); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
-		
-		return $query;
+		return self::filter_query_args( $query );
 	}
 	
 	/**
@@ -108,6 +104,20 @@ final class Product {
 		// phpcs:enable SlevomatCodingStandard.Arrays.DisallowPartiallyKeyed.DisallowedPartiallyKeyed, Universal.Arrays.MixedArrayKeyTypes.ImplicitNumericKey, Universal.Arrays.MixedKeyedUnkeyedArray.Found
 		
 		return $meta_query;
+	}
+	
+	/**
+	 * Filter query arguments to check for visibility.
+	 * 
+	 * @param	mixed[]	$args Query arguments to filter
+	 * @return	mixed[] Updated query arguments
+	 */
+	public static function filter_query_args( array $args ): array {
+		// nest the existing meta query so that its relation cannot bypass the visibility
+		$meta_query = empty( $args['meta_query'] ) ? [] : [ $args['meta_query'] ];
+		$args['meta_query'] = self::filter_product_meta_query( $meta_query ); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
+		
+		return $args;
 	}
 	
 	/**

@@ -46,10 +46,7 @@ final class Store_API {
 			return;
 		}
 		
-		$meta_query = $query->get( 'meta_query' );
-		
-		// nest the existing meta query so that its relation cannot bypass the visibility
-		$query->set( 'meta_query', Product::filter_product_meta_query( empty( $meta_query ) ? [] : [ $meta_query ] ) );
+		$query->query_vars = Product::filter_query_args( $query->query_vars );
 	}
 	
 	/**
