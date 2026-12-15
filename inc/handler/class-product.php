@@ -101,6 +101,6 @@ final class Product {
 	 * @return	bool Whether the product is purchasable
 	 */
 	public static function set_non_purchasable( bool $is_purchasable, string $key, array $values, WC_Product $product ): bool {
-		return self::can_view( $product->get_id() );
+		return $is_purchasable && self::can_view( $product->get_id() );
 	}
 }
