@@ -4,6 +4,7 @@ declare(strict_types = 1);
 namespace epiphyt\Product_Visibility\handler;
 
 use WC_Product;
+use WP_Query;
 
 /**
  * Product related functionality.
@@ -17,6 +18,7 @@ final class Product {
 	 * Initialize functions.
 	 */
 	public static function init(): void {
+		\add_action( 'pre_get_posts', [ self::class, 'filter_search_query' ] );
 		\add_filter( 'query_loop_block_query_vars', [ self::class, 'filter_block_query' ], 20 );
 		\add_filter( 'woocommerce_cart_item_is_purchasable', [ self::class, 'set_non_purchasable' ], 10, 4 );
 		\add_filter( 'woocommerce_product_is_visible', [ self::class, 'set_invisible' ], 10, 2 );
@@ -133,6 +135,27 @@ final class Product {
 			$product_ids,
 			static fn( mixed $product_id ): bool => \is_numeric( $product_id ) && self::can_view( (int) $product_id )
 		);
+	}
+	
+	/**
+	 * Filter the site search to check for visibility.
+	 * 
+	 * A search for nothing but products is already filtered by WooCommerce.
+	 * 
+	 * @param	\WP_Query	$query Query to filter
+	 */
+	public static function filter_search_query( WP_Query $query ): void {
+		if ( \is_admin() || ! $query->is_main_query() || ! $query->is_search() ) {
+			return;
+		}
+		
+		$post_types = \array_filter( (array) $query->get( 'post_type' ) );
+		
+		if ( ! empty( $post_types ) && empty( \array_intersect( [ 'any', 'product' ], $post_types ) ) ) {
+			return;
+		}
+		
+		$query->query_vars = self::filter_query_args( $query->query_vars );
 	}
 	
 	/**
