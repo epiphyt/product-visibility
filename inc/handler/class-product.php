@@ -67,7 +67,7 @@ final class Product {
 			'relation' => 'OR',
 			[
 				'relation' => 'OR',
-				$roles_meta,
+				...$roles_meta,
 			],
 			[
 				'compare' => 'IN',
