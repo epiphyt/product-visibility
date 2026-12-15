@@ -25,11 +25,16 @@ final class Product {
 	 * Check whether the current user is allowed to view a product.
 	 * 
 	 * A product without any selected role or user is visible to everyone.
+	 * Variations use the visibility of their parent product.
 	 * 
 	 * @param	int		$product_id ID of the product to check
 	 * @return	bool Whether the current user can view the product
 	 */
 	public static function can_view( int $product_id ): bool {
+		if ( \get_post_type( $product_id ) === 'product_variation' ) {
+			$product_id = (int) \wp_get_post_parent_id( $product_id );
+		}
+		
 		$has_roles = ! empty( Role::get_meta( $product_id ) );
 		$has_users = ! empty( User::get_meta( $product_id ) );
 		
