@@ -27,17 +27,6 @@ final class Store_API {
 	}
 	
 	/**
-	 * Check whether the current user can view all products.
-	 * 
-	 * The block editor uses the Store API to select products.
-	 * 
-	 * @return	bool Whether the current user can view all products
-	 */
-	private static function can_view_all(): bool {
-		return \current_user_can( 'edit_products' );
-	}
-	
-	/**
 	 * Filter the product query to check for visibility.
 	 * 
 	 * @param	\WP_Query	$query Query to filter
@@ -58,7 +47,7 @@ final class Store_API {
 	 * @return	mixed Updated response
 	 */
 	public static function filter_response( mixed $response, array $handler ): mixed {
-		$route = self::get_route( $handler );
+		$route = REST_API::get_route( $handler );
 		$is_list = $route instanceof Products;
 		
 		if ( $route instanceof ProductReviews ) {
@@ -71,7 +60,7 @@ final class Store_API {
 		
 		\remove_action( 'pre_get_posts', [ self::class, 'filter_query' ] );
 		
-		if ( ! $response instanceof WP_REST_Response || $response->is_error() || self::can_view_all() ) {
+		if ( ! $response instanceof WP_REST_Response || $response->is_error() || REST_API::can_view_all() ) {
 			return $response;
 		}
 		
@@ -100,22 +89,6 @@ final class Store_API {
 	}
 	
 	/**
-	 * Get the object handling the current route.
-	 * 
-	 * @param	mixed[]	$handler Route handler
-	 * @return	object|null Object handling the route or null
-	 */
-	private static function get_route( array $handler ): ?object {
-		$callback = $handler['callback'] ?? null;
-		
-		if ( ! \is_array( $callback ) || ! isset( $callback[0] ) || ! \is_object( $callback[0] ) ) {
-			return null;
-		}
-		
-		return $callback[0];
-	}
-	
-	/**
 	 * Check whether an item of a response is visible to the current user.
 	 * 
 	 * @param	mixed	$item Response item
@@ -137,11 +110,11 @@ final class Store_API {
 	 * @return	mixed Unchanged response
 	 */
 	public static function start_query_filter( mixed $response, array $handler ): mixed {
-		if ( self::can_view_all() ) {
+		if ( REST_API::can_view_all() ) {
 			return $response;
 		}
 		
-		$route = self::get_route( $handler );
+		$route = REST_API::get_route( $handler );
 		
 		if ( $route instanceof Products ) {
 			\add_action( 'pre_get_posts', [ self::class, 'filter_query' ] );
