@@ -17,6 +17,7 @@ final class Product {
 	 * Initialize functions.
 	 */
 	public static function init(): void {
+		\add_filter( 'query_loop_block_query_vars', [ self::class, 'filter_block_query' ], 20 );
 		\add_filter( 'woocommerce_cart_item_is_purchasable', [ self::class, 'set_non_purchasable' ], 10, 4 );
 		\add_filter( 'woocommerce_product_query_meta_query', [ self::class, 'filter_product_meta_query' ] );
 	}
@@ -43,6 +44,24 @@ final class Product {
 		}
 		
 		return ( $has_roles && Role::can_view( $product_id ) ) || ( $has_users && User::can_view( $product_id ) );
+	}
+	
+	/**
+	 * Filter the query of blocks listing products to check for visibility.
+	 * 
+	 * @param	mixed[]	$query Query variables to filter
+	 * @return	mixed[] Updated query variables
+	 */
+	public static function filter_block_query( array $query ): array {
+		if ( ! \in_array( 'product', (array) ( $query['post_type'] ?? [] ), true ) ) {
+			return $query;
+		}
+		
+		// nest the existing meta query so that its relation cannot bypass the visibility
+		$meta_query = empty( $query['meta_query'] ) ? [] : [ $query['meta_query'] ];
+		$query['meta_query'] = self::filter_product_meta_query( $meta_query ); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
+		
+		return $query;
 	}
 	
 	/**
