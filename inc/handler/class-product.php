@@ -19,7 +19,9 @@ final class Product {
 	public static function init(): void {
 		\add_filter( 'query_loop_block_query_vars', [ self::class, 'filter_block_query' ], 20 );
 		\add_filter( 'woocommerce_cart_item_is_purchasable', [ self::class, 'set_non_purchasable' ], 10, 4 );
+		\add_filter( 'woocommerce_product_is_visible', [ self::class, 'set_invisible' ], 10, 2 );
 		\add_filter( 'woocommerce_product_query_meta_query', [ self::class, 'filter_product_meta_query' ] );
+		\add_filter( 'woocommerce_related_products', [ self::class, 'filter_related_products' ] );
 	}
 	
 	/**
@@ -118,6 +120,30 @@ final class Product {
 		$args['meta_query'] = self::filter_product_meta_query( $meta_query ); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
 		
 		return $args;
+	}
+	
+	/**
+	 * Remove related products the current user cannot view.
+	 * 
+	 * @param	mixed[]	$product_ids IDs of related products
+	 * @return	mixed[] Updated IDs of related products
+	 */
+	public static function filter_related_products( array $product_ids ): array {
+		return \array_filter(
+			$product_ids,
+			static fn( mixed $product_id ): bool => \is_numeric( $product_id ) && self::can_view( (int) $product_id )
+		);
+	}
+	
+	/**
+	 * Set a product invisible if the user cannot view it.
+	 * 
+	 * @param	bool	$is_visible Whether the product is visible
+	 * @param	int		$product_id ID of the product
+	 * @return	bool Whether the product is visible
+	 */
+	public static function set_invisible( bool $is_visible, int $product_id ): bool {
+		return $is_visible && self::can_view( $product_id );
 	}
 	
 	/**
