@@ -22,6 +22,25 @@ final class Product {
 	}
 	
 	/**
+	 * Check whether the current user is allowed to view a product.
+	 * 
+	 * A product without any selected role or user is visible to everyone.
+	 * 
+	 * @param	int		$product_id ID of the product to check
+	 * @return	bool Whether the current user can view the product
+	 */
+	public static function can_view( int $product_id ): bool {
+		$has_roles = ! empty( Role::get_meta( $product_id ) );
+		$has_users = ! empty( User::get_meta( $product_id ) );
+		
+		if ( ! $has_roles && ! $has_users ) {
+			return true;
+		}
+		
+		return ( $has_roles && Role::can_view( $product_id ) ) || ( $has_users && User::can_view( $product_id ) );
+	}
+	
+	/**
 	 * Filter product meta query to check for visibility.
 	 * 
 	 * @param	mixed[]	$meta_query Meta query to filter
@@ -77,6 +96,6 @@ final class Product {
 	 * @return	bool Whether the product is purchasable
 	 */
 	public static function set_non_purchasable( bool $is_purchasable, string $key, array $values, WC_Product $product ): bool {
-		return Role::can_view( $product->get_id() ) || User::can_view( $product->get_id() );
+		return self::can_view( $product->get_id() );
 	}
 }
