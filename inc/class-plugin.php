@@ -7,6 +7,7 @@ use Automattic\WooCommerce\Utilities\FeaturesUtil;
 use epiphyt\Product_Visibility\handler\Post;
 use epiphyt\Product_Visibility\handler\Product;
 use epiphyt\Product_Visibility\handler\Role;
+use epiphyt\Product_Visibility\handler\Store_API;
 use epiphyt\Product_Visibility\handler\User;
 
 /**
@@ -27,6 +28,7 @@ final class Plugin {
 		Admin::init();
 		Post::init();
 		Product::init();
+		Store_API::init();
 	}
 	
 	/**
