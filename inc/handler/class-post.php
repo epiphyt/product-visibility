@@ -33,7 +33,7 @@ final class Post {
 			return;
 		}
 		
-		if ( Role::can_view() || User::can_view() ) {
+		if ( Product::can_view( (int) \get_the_ID() ) ) {
 			return;
 		}
 		

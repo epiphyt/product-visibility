@@ -13,6 +13,7 @@ License:			GPL2
 License URI:		https://www.gnu.org/licenses/gpl-2.0.html
 Text Domain:		product-visibility
 Domain Path:		/languages
+Requires PHP:		8.0
 Requires Plugins:	woocommerce
 
 WC requires at least:	7.0
@@ -47,7 +48,7 @@ if ( ! \defined( 'EPI_PRODUCT_VISIBILITY_BASE' ) ) {
 
 \define( 'EPI_PRODUCT_VISIBILITY_FILE', \EPI_PRODUCT_VISIBILITY_BASE . \basename( __FILE__ ) );
 \define( 'EPI_PRODUCT_VISIBILITY_URL', \plugin_dir_url( \EPI_PRODUCT_VISIBILITY_FILE ) );
-\define( 'EPI_PRODUCT_VISIBILITY_VERSION', '1.0.0-dev' );
+\define( 'EPI_PRODUCT_VISIBILITY_VERSION', '1.0.0' );
 
 /**
  * Autoload all necessary classes.
